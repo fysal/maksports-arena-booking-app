@@ -52,6 +52,8 @@ export default function BookPage() {
 
   const router = useRouter();
 
+  const feePerHour = 70000;
+
   // Booking states
   const [selectedPitch, setSelectedPitch] = useState<Pitch | null>(null);
   const [date, setDate] = useState<Date>();
@@ -61,9 +63,15 @@ export default function BookPage() {
   const [duration, setDuration] = useState<number>(60);
   const [activeScreen, setActiveScreen] = useState<number>(0);
   const [fee, setFee] = useState<number>(0);
+  const [preferredStartingTime, setPreferredStartingTime] = useState<
+    string | null
+  >(null);
 
   const [slotError, setSlotError] = useState<string | null>("");
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+
+  const [hours, setHours] = useState<number>(1);
+  const [minutes, setMinutes] = useState<number>(0);
 
   const [teamInfo, setTeamInfo] = useState<BookingFormData>({
     teamName: teamInformation?.teamName ?? "",
@@ -103,7 +111,8 @@ export default function BookPage() {
 
     try {
       const data = await BookingHandler.fetchAvailableslots({
-        openingTime: settings!.operatingHours.openingTime,
+        openingTime:
+          preferredStartingTime || settings!.operatingHours.openingTime,
         closingTime: settings!.operatingHours.closingTime,
         dateString,
         duration,
@@ -139,7 +148,7 @@ export default function BookPage() {
     const fTimeout = setTimeout(() => fetchAvailableSlots(dateString), 0);
 
     return () => clearTimeout(fTimeout);
-  }, [date, duration, settings, selectedPitch]);
+  }, [date, duration, settings, selectedPitch, preferredStartingTime]);
 
   // Populate team information
   useEffect(() => {
@@ -163,6 +172,41 @@ export default function BookPage() {
   const fecthPitches = async () => {
     await AdminHelper.fetchPitches({ setPitches });
   };
+
+  const onHourMinuteChanges = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    if (name === "hours") {
+      if (Number(value) === 1)
+        setPreferredStartingTime(settings!.operatingHours.openingTime);
+      setHours(Number(value));
+    } else if (name === "mins") setMinutes(Number(value));
+    else return;
+  };
+
+  const onConvertHoursIntoMinutes = () => {
+    //Get hours
+    if (hours === null) return;
+
+    const totalMinutes: number = Number(hours) * 60 + Number(minutes);
+
+    setDuration(totalMinutes);
+
+    // calculating the fee
+
+    const totalFee = hours * feePerHour + (minutes === 30 ? feePerHour / 2 : 0);
+    console.log("FEe");
+
+    console.log(totalFee);
+    setFee(totalFee);
+  };
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      onConvertHoursIntoMinutes();
+    }, 0);
+
+    return () => clearTimeout(timeout);
+  }, [hours, minutes]);
 
   useEffect(() => {
     if (pitches) return;
@@ -193,18 +237,18 @@ export default function BookPage() {
   };
 
   // Change booking duration
-  const onDurationChanged = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const dRange = Number(e.target.value);
+  // const onDurationChanged = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  //   const dRange = Number(e.target.value);
 
-    const selectedPricing = settings?.slotPricing.find(
-      (slot) => slot.duration === dRange,
-    );
+  //   const selectedPricing = settings?.slotPricing.find(
+  //     (slot) => slot.duration === dRange,
+  //   );
 
-    if (!selectedPricing) return;
+  //   if (!selectedPricing) return;
 
-    setFee(selectedPricing.price);
-    setDuration(dRange);
-  };
+  //   setFee(selectedPricing.price);
+  //   setDuration(dRange);
+  // };
 
   // Select pitch
   const handlePitchSelection = (pitch: Pitch) => {
@@ -266,7 +310,6 @@ export default function BookPage() {
       setIsProcessing(false);
     }
   }
-
   return (
     <main className="min-h-screen bg-gray-50">
       <Navbar />
@@ -435,45 +478,143 @@ export default function BookPage() {
 
                 <div className="grid gap-8 lg:grid-cols-2 relative">
                   <BookingCalendar onSelect={setDate} />
-
                   <div className="rounded-3xl bg-white p-6 shadow-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-                      <h2 className="text-xl font-bold">Available times</h2>
+                    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+                      {/* Header and duration */}
+                      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                        <div>
+                          <h2 className="text-lg font-bold text-slate-900">
+                            Available slots
+                          </h2>
+                          <p className="mt-1 text-sm text-slate-500">
+                            Choose how long you would like to play
+                          </p>
+                        </div>
 
-                      <div className="flex items-center gap-3">
-                        <p className="text-sm">Duration:</p>
+                        <div className="w-full lg:max-w-[380px]">
+                          <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Booking duration
+                          </label>
 
-                        <select
-                          value={duration}
-                          className="select"
-                          onChange={onDurationChanged}>
-                          {settings.slotPricing.map((slot, idx) => (
-                            <option value={slot.duration} key={idx}>
-                              {slot.duration} Mins
-                            </option>
-                          ))}
-                        </select>
+                          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                            <select
+                              className="select h-12 w-full rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-800 outline-none transition focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/10"
+                              onChange={onHourMinuteChanges}
+                              name="hours"
+                              id="hours"
+                              defaultValue="1"
+                              required>
+                              <option value="" disabled>
+                                Hours
+                              </option>
+                              {Array.from({ length: 5 }, (_, index) => (
+                                <option key={index + 1} value={index + 1}>
+                                  {index + 1} Hour{index > 0 ? "s" : ""}
+                                </option>
+                              ))}
+                            </select>
+
+                            <span className="text-sm font-semibold text-slate-400">
+                              +
+                            </span>
+
+                            <select
+                              className="select h-12 w-full rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-800 outline-none transition focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/10"
+                              onChange={onHourMinuteChanges}
+                              name="mins"
+                              id="mins"
+                              defaultValue="0"
+                              required>
+                              <option value="0">00 Mins</option>
+                              <option value="30">30 Mins</option>
+                            </select>
+                          </div>
+                        </div>
                       </div>
+
+                      {/* Preferred starting time */}
+                      {hours > 1 && (
+                        <div className="rounded-xl border border-green-100 bg-green-50/60 p-4">
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-start gap-3">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-green-600 shadow-sm">
+                                <Clock3 size={19} />
+                              </div>
+
+                              <div>
+                                <label
+                                  htmlFor="preferredStartingTime"
+                                  className="block text-sm font-semibold text-slate-800">
+                                  Preferred starting time
+                                </label>
+                                <p className="mt-1 text-xs text-slate-500">
+                                  Choose when you would prefer your game to
+                                  begin.
+                                </p>
+                              </div>
+                            </div>
+
+                            <select
+                              id="preferredStartingTime"
+                              className="select h-11 w-full rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/10 sm:w-36"
+                              name="preferredStartingTime"
+                              onChange={(e) =>
+                                setPreferredStartingTime(e.target.value)
+                              }>
+                              {Array.from({ length: 24 }, (_, index) => {
+                                const hour = `${String(index).padStart(2, "0")}:00`;
+
+                                return (
+                                  <option key={hour} value={hour}>
+                                    {hour}
+                                  </option>
+                                );
+                              })}
+                            </select>
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     {!date && (
-                      <p className="text-gray-500">
-                        Select a date to view available times.
-                      </p>
+                      <div className="my-4 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-slate-500 shadow-sm">
+                          <CalendarDays size={19} />
+                        </div>
+
+                        <div>
+                          <p className="text-sm font-semibold text-slate-700">
+                            Choose your preferred date
+                          </p>
+                          <p className="mt-0.5 text-xs text-slate-500">
+                            Select a date to view available booking times.
+                          </p>
+                        </div>
+                      </div>
                     )}
 
                     {loadingSlots && (
-                      <p className="text-gray-500 mb-3">
-                        Loading slots. Please wait...
-                      </p>
-                    )}
+                      <div className="my-4 flex items-center gap-3 rounded-xl border border-green-100 bg-green-50/60 px-4 py-4">
+                        <div className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-green-200 border-t-green-600" />
 
+                        <div>
+                          <p className="text-sm font-semibold text-slate-700">
+                            Checking availability
+                          </p>
+                          <p className="mt-0.5 text-xs text-slate-500">
+                            Please wait while we load available booking times.
+                          </p>
+                        </div>
+                      </div>
+                    )}
                     {date && !loadingSlots && (
-                      <TimeSlotPicker
-                        slots={slots}
-                        selected={selectedSlot?.startTime}
-                        onSelect={setSelectedSlot}
-                      />
+                      <div className="mt-3">
+                        <TimeSlotPicker
+                          slots={slots}
+                          selected={selectedSlot?.startTime}
+                          onSelect={setSelectedSlot}
+                        />
+                      </div>
                     )}
                   </div>
                 </div>
@@ -612,8 +753,11 @@ export default function BookPage() {
                 <button
                   type="button"
                   onClick={handlePrevious}
-                  className="flex items-center gap-2 px-5 py-3 cursor-pointer border border-slate-300 rounded-lg hover:bg-slate-600 hover:text-slate-100 transition-colors">
-                  <ArrowLeft size={17} />
+                  className="group inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-600 transition-all duration-200 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 active:scale-[0.98]">
+                  <ArrowLeft
+                    size={18}
+                    className="transition-transform duration-200 group-hover:-translate-x-1"
+                  />
 
                   <span>Back</span>
                 </button>
@@ -624,10 +768,13 @@ export default function BookPage() {
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="flex items-center gap-2 border border-slate-700 px-8 cursor-pointer py-3 rounded-lg hover:bg-slate-800 hover:text-white transition-colors">
+                  className="group inline-flex items-center justify-center gap-3 rounded-xl bg-green-600 px-8 py-3.5 text-sm font-semibold text-white shadow-sm shadow-green-600/20 transition-all duration-200 hover:bg-green-700 hover:shadow-md hover:shadow-green-600/20 active:scale-[0.98]">
                   <span>Continue to date & time</span>
 
-                  <ArrowRight size={17} />
+                  <ArrowRight
+                    size={18}
+                    className="transition-transform duration-200 group-hover:translate-x-1"
+                  />
                 </button>
               )}
 
@@ -636,10 +783,13 @@ export default function BookPage() {
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="flex items-center gap-2 border border-slate-700 px-8 cursor-pointer py-3 rounded-lg hover:bg-slate-800 hover:text-white transition-colors">
+                  className="group inline-flex items-center justify-center gap-3 rounded-xl bg-green-600 px-8 py-3.5 text-sm font-semibold text-white shadow-sm shadow-green-600/20 transition-all duration-200 hover:bg-green-700 hover:shadow-md hover:shadow-green-600/20 active:scale-[0.98]">
                   <span>Continue</span>
 
-                  <ArrowRight size={17} />
+                  <ArrowRight
+                    size={18}
+                    className="transition-transform duration-200 group-hover:translate-x-1"
+                  />
                 </button>
               )}
             </div>

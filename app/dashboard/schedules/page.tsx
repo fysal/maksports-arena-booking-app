@@ -9,8 +9,6 @@ import {
   Users,
   Trophy,
   Flag,
-  FlagTriangleLeft,
-  FlagTriangleRight,
 } from "lucide-react";
 import { addDays, addWeeks, format, startOfWeek } from "date-fns";
 import { StatCard } from "../components/statcards";
@@ -18,6 +16,7 @@ import {
   BookingsContext,
   PitchContext,
   SettingsContext,
+  TeamsContext,
 } from "@/app/lib/context";
 import { BookingStatus } from "@/app/types/booking";
 import Drawer from "@/app/components/Drawer";
@@ -53,6 +52,7 @@ export default function SchedulePage() {
   const { bookings } = useContext(BookingsContext);
   const { settings } = useContext(SettingsContext);
   const { pitches } = useContext(PitchContext);
+  const { teams } = useContext(TeamsContext);
 
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
@@ -79,6 +79,14 @@ export default function SchedulePage() {
 
     return [];
   }, [settings]);
+
+  function todaysBookings(): number {
+    const today = format(new Date(), "yyyy-MM-dd");
+
+    return bookings.filter(
+      (booking) => format(new Date(booking.date), "yyyy-MM-dd") === today,
+    ).length;
+  }
 
   const weekDates = useMemo(() => {
     return Array.from({ length: 7 }, (_, index) => addDays(currentWeek, index));
@@ -169,19 +177,19 @@ export default function SchedulePage() {
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">
                 <StatCard
                   title="Bookings Today"
-                  value="24"
+                  value={todaysBookings()}
                   icon={<CalendarDays size={20} />}
                 />
 
                 <StatCard
-                  title="Available Slots"
-                  value="18"
+                  title="Available Pitches"
+                  value="2"
                   icon={<Clock3 size={20} />}
                 />
 
                 <StatCard
                   title="Active Teams"
-                  value="14"
+                  value={teams?.length}
                   icon={<Users size={20} />}
                 />
 

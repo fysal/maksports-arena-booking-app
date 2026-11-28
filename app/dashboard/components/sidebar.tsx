@@ -50,11 +50,11 @@ const links = [
 ];
 
 const secondary_links = [
-  {
-    icon: CreditCard,
-    label: "Payments",
-    link: "/dashboard/payments",
-  },
+  // {
+  //   icon: CreditCard,
+  //   label: "Payments",
+  //   link: "/dashboard/payments",
+  // },
   {
     icon: FileBarChart2,
     label: "Preferences",

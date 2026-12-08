@@ -259,10 +259,10 @@ export default function BookingsPage() {
                 {filteredBookings.map((booking: BookingType, idx: number) => (
                   <tr
                     key={booking.bookingId}
-                    className={`group text-sm transition-colors hover:bg-slate-50/80 ${
+                    className={`group text-sm transition-colors ${
                       booking.isRescheduled
-                        ? "border-l-4 border-l-emerald-500 bg-emerald-50/30 bg-emerald-200/40 "
-                        : "border-l-4 border-l-transparent bg-transparent"
+                        ? "border-l-4 border-l-emerald-500 bg-emerald-50/30 bg-emerald-200/40 hover:bg-emerald-200/30 "
+                        : "border-l-4 border-l-transparent bg-transparent hover:bg-slate-50/80 "
                     }`}>
                     {/* Number */}
                     <td className="whitespace-nowrap px-4 py-4 text-center sm:px-6">

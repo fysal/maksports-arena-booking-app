@@ -37,6 +37,8 @@ import Navbar from "../components/nav/Navbar";
 import ReviewAndPayment from "../components/booking/reviewandpayment";
 import { Pitch } from "../types/pitch";
 import AdminHelper from "../lib/firebase/admin_helper_functions";
+import DurationSelector from "../components/booking/durationSelector";
+import PreferredStartTimeSelector from "../components/booking/preferredStartTimeSelector";
 
 export interface TimeSlot {
   startTime: string;
@@ -173,8 +175,11 @@ export default function BookPage() {
     await AdminHelper.fetchPitches({ setPitches });
   };
 
-  const onHourMinuteChanges = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const onHourMinuteChanges = (
+    e: React.ChangeEvent<HTMLSelectElement>,
+  ): void => {
     const { name, value } = e.target;
+
     if (name === "hours") {
       if (Number(value) === 1)
         setPreferredStartingTime(settings!.operatingHours.openingTime);
@@ -491,88 +496,17 @@ export default function BookPage() {
                           </p>
                         </div>
 
-                        <div className="w-full lg:max-w-[380px]">
-                          <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                            Booking duration
-                          </label>
-
-                          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-                            <select
-                              className="select h-12 w-full rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-800 outline-none transition focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/10"
-                              onChange={onHourMinuteChanges}
-                              name="hours"
-                              id="hours"
-                              defaultValue="1"
-                              required>
-                              <option value="" disabled>
-                                Hours
-                              </option>
-                              {Array.from({ length: 5 }, (_, index) => (
-                                <option key={index + 1} value={index + 1}>
-                                  {index + 1} Hour{index > 0 ? "s" : ""}
-                                </option>
-                              ))}
-                            </select>
-
-                            <span className="text-sm font-semibold text-slate-400">
-                              +
-                            </span>
-
-                            <select
-                              className="select h-12 w-full rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-800 outline-none transition focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/10"
-                              onChange={onHourMinuteChanges}
-                              name="mins"
-                              id="mins"
-                              defaultValue="0"
-                              required>
-                              <option value="0">00 Mins</option>
-                              <option value="30">30 Mins</option>
-                            </select>
-                          </div>
-                        </div>
+                        <DurationSelector
+                          onHourMinuteChanges={onHourMinuteChanges}
+                        />
                       </div>
 
                       {/* Preferred starting time */}
                       {hours > 1 && (
-                        <div className="rounded-xl border border-green-100 bg-green-50/60 p-4">
-                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <div className="flex items-start gap-3">
-                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-green-600 shadow-sm">
-                                <Clock3 size={19} />
-                              </div>
-
-                              <div>
-                                <label
-                                  htmlFor="preferredStartingTime"
-                                  className="block text-sm font-semibold text-slate-800">
-                                  Preferred starting time
-                                </label>
-                                <p className="mt-1 text-xs text-slate-500">
-                                  Choose when you would prefer your game to
-                                  begin.
-                                </p>
-                              </div>
-                            </div>
-
-                            <select
-                              id="preferredStartingTime"
-                              className="select h-11 w-full rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/10 sm:w-36"
-                              name="preferredStartingTime"
-                              onChange={(e) =>
-                                setPreferredStartingTime(e.target.value)
-                              }>
-                              {Array.from({ length: 24 }, (_, index) => {
-                                const hour = `${String(index).padStart(2, "0")}:00`;
-
-                                return (
-                                  <option key={hour} value={hour}>
-                                    {hour}
-                                  </option>
-                                );
-                              })}
-                            </select>
-                          </div>
-                        </div>
+                        <PreferredStartTimeSelector
+                          setPreferredStartingTime={setPreferredStartingTime}
+                          preferredStartingTime={preferredStartingTime}
+                        />
                       )}
                     </div>
 

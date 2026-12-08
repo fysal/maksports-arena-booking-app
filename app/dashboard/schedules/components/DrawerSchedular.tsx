@@ -9,19 +9,12 @@ import {
   TeamsContext,
 } from "@/app/lib/context";
 import { TimeSlot } from "@/app/lib/utils/slots";
-import { BookingType, ISlot } from "@/app/types/booking";
+import { BookingType, IDuration, ISlot } from "@/app/types/booking";
 import { Pitch } from "@/app/types/pitch";
 import { UserProfile } from "@/app/types/user";
 import { CalendarDays, Clock3, Users, CreditCard, X, Save } from "lucide-react";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
-
-type IDuration = {
-  duration: number;
-  price: number;
-  id: string;
-  available: boolean;
-};
 
 const defaultDuration = {};
 
@@ -91,10 +84,8 @@ export default function AdminBookSlotDrawer({
         timeZone: "Africa/kampala",
       });
 
-      // console.log(dateString);
-      // return;
-
       setIsFetchingSlots(true);
+
       const data = await BookingHandler.fetchAvailableslots({
         openingTime: selectedTime!,
         closingTime: settings!.operatingHours.closingTime,
@@ -102,6 +93,7 @@ export default function AdminBookSlotDrawer({
         duration: selectedDuration?.duration ?? 60,
         pitchId: selectedPitch!.id,
       });
+
       if (!data) return;
       //filter the
       const selectedHour = Number(selectedTime?.split(":")[0]);

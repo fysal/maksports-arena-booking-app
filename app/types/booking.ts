@@ -29,9 +29,9 @@ export type BookingType = {
   number_of_players: number;
   notes?: string;
   admin_name?: string;
-
+  isRescheduled?: boolean;
   pitch: Pitch;
-  [string: string]: any;
+  [key: string]: any;
   notifications?: INotifications;
 };
 
@@ -73,10 +73,17 @@ export type ContactPerson = {
 export type ISlot = {
   startTime: string;
   endTime: string;
-  availble: boolean;
+  available: boolean;
 };
 
 export type INotifications = {
   adminNotified: boolean;
   teamNotified: boolean;
+};
+
+export type IDuration = {
+  duration: number;
+  price: number;
+  id: string;
+  available: boolean;
 };

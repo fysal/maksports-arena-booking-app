@@ -114,7 +114,7 @@ export async function POST(request: NextRequest) {
         teamId,
         teamName,
         status: "booked",
-        slotId: slotRef,
+        slotId,
         createdAt: FieldValue.serverTimestamp(),
       });
 

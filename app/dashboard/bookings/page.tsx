@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import {
   CalendarDays,
   Search,
@@ -10,10 +10,11 @@ import {
   Clock3,
   CreditCard,
 } from "lucide-react";
+import { Timestamp } from "firebase/firestore";
+
 import { StatCard } from "../components/statcards";
 import { BookingsContext } from "@/app/lib/context";
 import { BookingType } from "@/app/types/booking";
-import { Timestamp } from "firebase/firestore";
 import { filterTodaysSchedules } from "../components/todayschedule";
 import Drawer from "@/app/components/Drawer";
 import EditBookingForm from "./widget/EditBooking";
@@ -43,17 +44,22 @@ function StatusBadge({ status }: { status: string }) {
 export default function BookingsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
+
+  // Selected booking
   const [bookingInEdit, setBookingInEdit] = useState<BookingType | null>(null);
+
+  // Drawer visibility
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const { bookings } = useContext(BookingsContext);
 
-  const toggleRef = useRef<HTMLInputElement>(null);
-
+  // Today's bookings count
   const todaysScheduleCount = useMemo(
     () => filterTodaysSchedules(bookings),
     [bookings],
   )?.length;
 
+  // Filter and sort bookings
   const filteredBookings = useMemo(() => {
     return [...bookings]
       .filter((booking) => {
@@ -61,11 +67,11 @@ export default function BookingsPage() {
 
         const matchesSearch =
           booking.teamName?.toLowerCase().includes(searchValue) ||
-          booking.contactInformation.name?.toLowerCase().includes(searchValue);
+          booking.contactInformation?.name?.toLowerCase().includes(searchValue);
 
         const matchesStatus =
           status === "all" ||
-          booking.status.toLowerCase() === status.toLowerCase();
+          booking.status?.toLowerCase() === status.toLowerCase();
 
         return matchesSearch && matchesStatus;
       })
@@ -84,28 +90,34 @@ export default function BookingsPage() {
       });
   }, [search, status, bookings]);
 
+  // Open drawer
   const openDrawer = (booking: BookingType) => {
     setBookingInEdit(booking);
+    setIsDrawerOpen(true);
   };
 
-  const closeDrawer = (): void => {
-    if (toggleRef.current) {
-      toggleRef.current.checked = false;
-    }
+  // Close drawer
+  const closeDrawer = () => {
+    setIsDrawerOpen(false);
+    setBookingInEdit(null);
   };
-
-  useEffect(() => {
-    if (toggleRef.current !== null) {
-      toggleRef.current.checked = !toggleRef.current.checked;
-    }
-  }, [bookingInEdit?.bookingId]);
 
   return (
     <div className="drawer drawer-end w-full max-w-full overflow-x-hidden">
+      {/* Drawer Toggle */}
       <input
         id="editing-drawer"
-        ref={toggleRef}
         type="checkbox"
+        checked={isDrawerOpen}
+        onChange={(e) => {
+          const isOpen = e.target.checked;
+
+          setIsDrawerOpen(isOpen);
+
+          if (!isOpen) {
+            setBookingInEdit(null);
+          }
+        }}
         className="drawer-toggle"
       />
 
@@ -121,13 +133,15 @@ export default function BookingsPage() {
             </p>
           </div>
 
-          <button className="w-fit shrink-0 rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-600">
+          <button
+            type="button"
+            className="w-fit shrink-0 rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-600">
             Create Booking
           </button>
         </div>
 
         {/* Stats */}
-        <div className="grid min-w-0 gap-3 lg:gap-6 grid-cols-2 lg:grid-cols-4">
+        <div className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">
           <StatCard
             title="Today's Bookings"
             value={todaysScheduleCount}
@@ -179,8 +193,8 @@ export default function BookingsPage() {
               <option value="all">All Statuses</option>
 
               {["confirmed", "paid", "pending", "failed", "canceled"].map(
-                (option: string, idx: number) => (
-                  <option key={idx} value={option}>
+                (option) => (
+                  <option key={option} value={option}>
                     {option}
                   </option>
                 ),
@@ -188,7 +202,9 @@ export default function BookingsPage() {
             </select>
 
             {/* More Filters */}
-            <button className="flex h-12 shrink-0 items-center gap-2 rounded-lg border border-slate-200 px-5 text-sm transition hover:bg-slate-50">
+            <button
+              type="button"
+              className="flex h-12 shrink-0 items-center gap-2 rounded-lg border border-slate-200 px-5 text-sm transition hover:bg-slate-50">
               <Filter size={18} />
               More Filters
             </button>
@@ -197,14 +213,11 @@ export default function BookingsPage() {
 
         {/* Table */}
         <div className="w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
-          {/* 
-            IMPORTANT:
-            This is the ONLY element that should scroll horizontally.
-          */}
+          {/* Horizontal scrolling */}
           <div className="w-full min-w-0 max-w-full overflow-x-auto">
-            <table className="min-w-[1100px] w-full border-collapse">
+            <table className="w-full min-w-[1100px] border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-left text-sm font-medium text-slate-500">
+                <tr className="border-b border-slate-200 bg-slate-50/90 text-left">
                   {[
                     "#",
                     "Team",
@@ -213,75 +226,128 @@ export default function BookingsPage() {
                     "Time Slot",
                     "Amount",
                     "Status",
-                    "Created at",
+                    "Created At",
                     "Actions",
-                  ].map((t_head: string, idx: number) => (
+                  ].map((t_head, idx) => (
                     <th
                       key={idx}
-                      className={`whitespace-nowrap px-4 py-4 sm:px-6 ${
+                      className={`whitespace-nowrap px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-500 sm:px-6 ${
                         idx === 0 || idx === 8 ? "text-center" : ""
-                      }`}>
+                      } ${idx === 1 ? "min-w-[190px]" : ""}`}>
                       {t_head}
                     </th>
                   ))}
                 </tr>
               </thead>
 
-              <tbody>
-                {filteredBookings?.map((booking: BookingType, idx: number) => (
+              <tbody className="divide-y divide-slate-100">
+                {filteredBookings.map((booking: BookingType, idx: number) => (
                   <tr
                     key={booking.bookingId}
-                    className="border-b border-slate-100 text-sm transition-colors hover:bg-slate-50">
+                    className={`group text-sm transition-colors hover:bg-slate-50/80 ${
+                      booking.isRescheduled
+                        ? "border-l-4 border-l-emerald-500 bg-emerald-50/30 bg-emerald-200/40 "
+                        : "border-l-4 border-l-transparent bg-transparent"
+                    }`}>
                     {/* Number */}
-                    <td className="whitespace-nowrap px-4 py-3 text-center font-medium text-slate-600 sm:px-6">
-                      {idx + 1}
+                    <td className="whitespace-nowrap px-4 py-4 text-center sm:px-6">
+                      <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-slate-100 px-2 text-xs font-semibold tabular-nums text-slate-500">
+                        {idx + 1}
+                      </span>
                     </td>
 
                     {/* Team */}
-                    <td className="whitespace-nowrap px-4 py-3 capitalize sm:px-6">
-                      {booking.teamName}
+                    <td className="whitespace-nowrap px-4 py-4 sm:px-6">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-sm font-bold uppercase text-emerald-700">
+                          {booking.teamName?.charAt(0) || "T"}
+                        </div>
+
+                        <div className="flex flex-col">
+                          <span className="font-semibold capitalize text-slate-800">
+                            {booking.teamName}
+                          </span>
+
+                          {booking.isRescheduled && (
+                            <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                              Rescheduled
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </td>
 
                     {/* Captain */}
-                    <td className="whitespace-nowrap px-4 py-3 sm:px-6">
-                      {booking?.contactInformation?.name}
+                    <td className="whitespace-nowrap px-4 py-4 sm:px-6">
+                      <span className="font-medium text-slate-700">
+                        {booking?.contactInformation?.name || "—"}
+                      </span>
                     </td>
 
                     {/* Match Day */}
-                    <td className="whitespace-nowrap px-4 py-3 sm:px-6">
-                      {new Date(booking.date).toLocaleDateString()}
+                    <td className="whitespace-nowrap px-4 py-4 sm:px-6">
+                      <div className="flex items-center gap-2">
+                        <CalendarDays
+                          size={15}
+                          className="shrink-0 text-slate-400"
+                        />
+                        <span className="font-medium text-slate-700">
+                          {new Date(booking.date).toLocaleDateString("en-GB", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </span>
+                      </div>
                     </td>
 
                     {/* Time Slot */}
-                    <td className="whitespace-nowrap px-4 py-3 sm:px-6">
-                      {booking.startTime} - {booking.endTime}
+                    <td className="whitespace-nowrap px-4 py-4 sm:px-6">
+                      <div className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2">
+                        <Clock3 size={14} className="text-slate-500" />
+                        <span className="text-xs font-semibold tabular-nums text-slate-700">
+                          {booking.startTime} – {booking.endTime}
+                        </span>
+                      </div>
                     </td>
 
                     {/* Amount */}
-                    <td className="whitespace-nowrap px-4 py-3 font-medium sm:px-6">
-                      UGX {booking.fee.toLocaleString()}
+                    <td className="whitespace-nowrap px-4 py-4 sm:px-6">
+                      <span className="font-semibold tabular-nums text-slate-800">
+                        UGX {booking.fee.toLocaleString("en-UG")}
+                      </span>
                     </td>
 
                     {/* Status */}
-                    <td className="whitespace-nowrap px-4 py-3 capitalize sm:px-6">
+                    <td className="whitespace-nowrap px-4 py-4 sm:px-6 capitalize">
                       <StatusBadge status={booking?.status?.toString()} />
                     </td>
 
                     {/* Created At */}
-                    <td className="whitespace-nowrap px-4 py-3 capitalize sm:px-6">
-                      {(booking.createdAt instanceof Timestamp
-                        ? booking.createdAt.toDate()
-                        : new Date(booking.createdAt!)
-                      ).toLocaleDateString()}
+                    <td className="whitespace-nowrap px-4 py-4 sm:px-6">
+                      <span className="text-xs font-medium text-slate-500">
+                        {(booking.createdAt instanceof Timestamp
+                          ? booking.createdAt.toDate()
+                          : new Date(booking.createdAt!)
+                        ).toLocaleDateString("en-GB", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </span>
                     </td>
 
                     {/* Actions */}
-                    <td className="px-4 py-3 sm:px-6">
+                    <td className="whitespace-nowrap px-4 py-4 sm:px-6">
                       <div className="flex justify-center">
                         <button
+                          type="button"
                           onClick={() => openDrawer(booking)}
-                          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl transition-colors hover:bg-slate-100">
-                          <MoreHorizontal size={18} />
+                          aria-label={`Edit ${booking.teamName} booking`}
+                          title="Manage booking"
+                          className="flex h-9 w-9 items-center justify-center rounded-xl border border-transparent text-slate-400 transition-all hover:border-slate-200 hover:bg-white hover:text-slate-800 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+                          <MoreHorizontal size={19} />
                         </button>
                       </div>
                     </td>
@@ -293,7 +359,7 @@ export default function BookingsPage() {
         </div>
 
         {/* Empty State */}
-        {filteredBookings?.length === 0 && (
+        {filteredBookings.length === 0 && (
           <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
               <CalendarDays className="text-slate-400" size={22} />
@@ -311,12 +377,13 @@ export default function BookingsPage() {
       </div>
 
       {/* Edit Booking Drawer */}
-      {bookingInEdit?.bookingId && (
+      {isDrawerOpen && bookingInEdit?.bookingId && (
         <Drawer
           Component={
             <EditBookingForm
               booking={bookingInEdit}
               closeDrawer={closeDrawer}
+              setBookingInEdit={setBookingInEdit}
             />
           }
         />

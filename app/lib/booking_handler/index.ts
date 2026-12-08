@@ -74,7 +74,15 @@ export default class BookingHandler {
     }
   }
 
-  static async updateBooking(payload: IFormDataType, id: string) {
+  static async updateBooking({
+    payload,
+    id,
+    oldBooking,
+  }: {
+    payload: IFormDataType;
+    id: string;
+    oldBooking: BookingType;
+  }) {
     try {
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_BASE_URL}/api/booking/update`,
@@ -90,7 +98,15 @@ export default class BookingHandler {
 
       const data = await response.json();
 
-      if (response.status !== 200) throw data.message;
+      if (response.status !== 200) {
+        throw data.message;
+      } else {
+        //send email notification
+        EmailHandler.notify_team_on_reschedule({
+          updatedBooking: { ...oldBooking, ...payload } as BookingType,
+          previousBooking: oldBooking,
+        });
+      }
 
       return data;
     } catch (error) {

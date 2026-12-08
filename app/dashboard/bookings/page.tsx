@@ -9,6 +9,8 @@ import {
   CheckCircle2,
   Clock3,
   CreditCard,
+  SlidersHorizontal,
+  ChevronDown,
 } from "lucide-react";
 import { Timestamp } from "firebase/firestore";
 
@@ -168,46 +170,59 @@ export default function BookingsPage() {
         </div>
 
         {/* Filters */}
-        <div className="w-full min-w-0 max-w-full rounded-lg border border-slate-200 bg-white p-5">
-          <div className="flex min-w-0 flex-col gap-4 lg:flex-row">
+
+        <div className="w-full min-w-0 max-w-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center">
             {/* Search */}
             <div className="relative min-w-0 flex-1">
               <Search
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
                 size={18}
               />
 
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search bookings..."
-                className="h-12 w-full min-w-0 rounded-lg border border-slate-200 pl-11 pr-4 outline-none transition focus:border-green-500 focus:ring-1 focus:ring-green-500"
+                placeholder="Search by team, captain or booking..."
+                className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 hover:bg-white focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
               />
             </div>
 
-            {/* Status */}
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              className="h-12 shrink-0 rounded-lg border border-slate-200 px-4 text-sm capitalize outline-none focus:border-green-500">
-              <option value="all">All Statuses</option>
+            {/* Status Filter */}
+            <div className="relative w-full lg:w-48">
+              <Filter
+                size={16}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              />
 
-              {["confirmed", "paid", "pending", "failed", "canceled"].map(
-                (option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ),
-              )}
-            </select>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-9 text-sm font-medium capitalize text-slate-700 outline-none transition hover:bg-white focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10">
+                <option value="all">All Statuses</option>
+
+                {["confirmed", "paid", "pending", "failed", "canceled"].map(
+                  (option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ),
+                )}
+              </select>
+
+              <ChevronDown
+                size={15}
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+            </div>
 
             {/* More Filters */}
-            <button
+            {/* <button
               type="button"
-              className="flex h-12 shrink-0 items-center gap-2 rounded-lg border border-slate-200 px-5 text-sm transition hover:bg-slate-50">
-              <Filter size={18} />
+              className="flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 lg:w-auto">
+              <SlidersHorizontal size={17} />
               More Filters
-            </button>
+            </button> */}
           </div>
         </div>
 
@@ -346,7 +361,7 @@ export default function BookingsPage() {
                           onClick={() => openDrawer(booking)}
                           aria-label={`Edit ${booking.teamName} booking`}
                           title="Manage booking"
-                          className="flex h-9 w-9 items-center justify-center rounded-xl border border-transparent text-slate-400 transition-all hover:border-slate-200 hover:bg-white hover:text-slate-800 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+                          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-transparent text-slate-400 transition-all hover:border-slate-200 hover:bg-white hover:text-slate-800 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                           <MoreHorizontal size={19} />
                         </button>
                       </div>

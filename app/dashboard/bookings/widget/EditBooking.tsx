@@ -143,6 +143,8 @@ export default function EditBookingForm({
 
     setIsDataModified(true);
 
+    if (["date", "slots", "hours"].includes(name)) setIsRescheduled(true);
+
     if (name === "date") {
       setNewSelectedDate(value);
     }
@@ -169,8 +171,6 @@ export default function EditBookingForm({
     } else if (name === "mins") {
       setMinutes(Number(value));
     }
-
-    setIsRescheduled(true);
   }
 
   const getFormattedDate = (value: string | Date | undefined) => {
@@ -230,10 +230,11 @@ export default function EditBookingForm({
 
       console.log(payload);
 
-      const res = await BookingHandler.updateBooking(
+      const res = await BookingHandler.updateBooking({
         payload,
-        booking.bookingId!,
-      );
+        id: booking.bookingId!,
+        oldBooking: booking,
+      });
 
       setMessage(res.message);
       toast.success(res.message);
@@ -658,6 +659,9 @@ export default function EditBookingForm({
                   placeholder="Add a reason for rescheduling or an internal note..."
                   className="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-green-500 focus:ring-4 focus:ring-green-500/10"
                 />
+                <p className="text-xs mt-2 text-slate-400 font-medium text-end">
+                  ID: {booking.bookingId}
+                </p>
               </div>
             </div>
           </div>

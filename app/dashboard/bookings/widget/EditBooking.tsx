@@ -16,7 +16,7 @@ import {
   Save,
   X,
 } from "lucide-react";
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { format, isValid, parseISO } from "date-fns";
 import { Pitch } from "@/app/types/pitch";
@@ -75,7 +75,7 @@ export default function EditBookingForm({
   const { pitches } = useContext(PitchContext);
 
   const bookingStatuses = ["confirmed", "canceled", "completed"];
-
+  const drawerRef = useRef<HTMLFormElement>(null);
   async function fetchAvailableSlots() {
     const dateString = newSelectedDate;
     //Date is in the past
@@ -226,18 +226,24 @@ export default function EditBookingForm({
         teamId: booking.teamId,
       };
 
-      console.log("New data");
-
-      console.log(payload);
-
       const res = await BookingHandler.updateBooking({
         payload,
         id: booking.bookingId!,
         oldBooking: booking,
       });
 
+      requestAnimationFrame(() => {
+        drawerRef.current?.scrollTo({
+          top: 0,
+          behavior: "smooth",
+        });
+      });
       setMessage(res.message);
       toast.success(res.message);
+
+      setTimeout(() => {
+        closeDrawer();
+      }, 5000);
     } catch (error) {
       if (typeof error === "string") toast.error(error);
       else toast.error("Failed to update booking. Check logs for error");
@@ -261,6 +267,7 @@ export default function EditBookingForm({
       {booking && (
         <form
           onSubmit={onHandleSubmit}
+          ref={drawerRef}
           className="flex h-full flex-col bg-white">
           {/* Header */}
           <div className="flex items-start justify-between border-b border-slate-200 px-6 py-5">

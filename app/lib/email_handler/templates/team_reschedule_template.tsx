@@ -368,18 +368,7 @@ export default function team_reschedule_email_template(
                                 UGX ${fee}
                               </td>
                               <td align="right">
-                                <span style="
-                                  display: inline-block;
-                                  padding: 5px 10px;
-                                  border-radius: 20px;
-                                  background-color: #eef2f6;
-                                  color: #475467;
-                                  font-size: 11px;
-                                  font-weight: 600;
-                                  text-transform: capitalize;
-                                ">
-                                  ${status}
-                                </span>
+                                
                               </td>
                             </tr>
                           </table>
@@ -401,6 +390,7 @@ export default function team_reschedule_email_template(
                           color: #101b3c;
                           font-size: 12px;
                           font-weight: 600;
+                          text-transform:capitalize;
                         ">
                           ${status}
                         </td>
@@ -412,27 +402,7 @@ export default function team_reschedule_email_template(
                 </tr>
               </table>
 
-              <!-- Customer Information -->
-              <table width="100%" cellpadding="0" cellspacing="0"
-                role="presentation">
-
-                <tr>
-                  <td style="padding: 0 36px 14px;">
-                    <h2 style="
-                      margin: 0;
-                      color: #101b3c;
-                      font-size: 15px;
-                      font-weight: 650;
-                    ">
-                      Customer information
-                    </h2>
-                  </td>
-                </tr>
-
-                ${detailRow("Email address", email)}
-                ${detailRow("Phone number", phone)}
-
-              </table>
+        
 
               <!-- Confirmation Notice -->
               <table width="100%" cellpadding="0" cellspacing="0"

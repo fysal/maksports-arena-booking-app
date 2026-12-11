@@ -64,6 +64,7 @@ export default function EditTeamAndProfile({
       shortName: team?.shortName ?? "",
       number_of_players: String(team?.number_of_players ?? ""),
       description: team?.description ?? "",
+      status: team?.status,
     },
     resolver: zodResolver(schema),
   });
@@ -80,7 +81,7 @@ export default function EditTeamAndProfile({
           ...formData,
           id: team?.id,
           uid: profile?.uid,
-          status: formData.status === true ? "blocked" : "active",
+          status: formData.status === true ? "active" : "blocked",
         }),
       });
       toggleDrawer();
@@ -161,19 +162,15 @@ export default function EditTeamAndProfile({
 
         <div className="flex-1 overflow-y-auto">
           <div className="space-y-8 p-6">
-            <section>
-              <SectionLabel
-                title="Team Identity"
-                description="How your team appears across Maksports."
-              />
-
+            <section className="flex items-center gap-10">
               <div className="mt-5 flex items-center gap-5">
                 {/* Logo */}
                 <div className="group relative">
-                  <div className="flex h-24 w-24 items-center justify-center rounded-[28px] bg-gradient-to-br from-green-400 to-green-600 text-2xl font-black text-white shadow-lg shadow-green-600/20">
-                    {team?.shortName ?? "TM"}
+                  <div className="flex h-24 w-24 items-center justify-center rounded-[28px] bg-gradient-to-br from-green-400 to-green-600 text-2xl font-black text-white shadow-lg shadow-green-600/20 uppercase">
+                    {team?.shortName ?? team?.teamName.slice(0, 2)}
                   </div>
 
+                  {/* 
                   <button
                     type="button"
                     className="
@@ -211,9 +208,14 @@ export default function EditTeamAndProfile({
                     type="button"
                     className="mt-3 text-xs font-bold text-green-600 hover:text-green-700">
                     Change logo
-                  </button>
+                  </button> 
+                  */}
                 </div>
               </div>
+              <SectionLabel
+                title="Team Identity"
+                description="How your team appears across Maksports."
+              />
             </section>
 
             {/* =============================================== */}
@@ -336,6 +338,25 @@ export default function EditTeamAndProfile({
             {/* INFORMATION */}
             {/* =============================================== */}
 
+            <div
+              className={`rounded-xl border p-4  ${profile?.status === "active" ? "border-green-200  bg-green-100/50" : "border-red-200 bg-red-100/50"}`}>
+              <p className="text-sm font-bold text-slate-900">Account Status</p>
+              <div className="flex items-center gap-4 mt-3">
+                <input
+                  {...register("status")}
+                  id="account-status"
+                  className={`toggle toggle-md cursor-pointer ${profile?.status === "active" && "toggle-success border-green-500 bg-green-200"}`}
+                  type="checkbox"
+                  defaultChecked={profile?.status === "active" ? true : false}
+                />
+                <label
+                  htmlFor="account-status"
+                  className="cursor-pointer leading capitalize font-semibold">
+                  {profile?.status === "active" ? "Active" : "Blocked "}
+                </label>
+              </div>
+            </div>
+
             <div className="rounded-2xl border border-green-100 bg-green-50 p-4">
               <div className="flex gap-3">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-green-600 shadow-sm">
@@ -352,27 +373,6 @@ export default function EditTeamAndProfile({
                     bookings and communications.
                   </p>
                 </div>
-              </div>
-            </div>
-            <div className="rounded-xl border border-orange-200 p-4 bg-orange-100/50">
-              <p className="text-sm font-bold text-slate-900">Account Status</p>
-              <div className="flex items-center gap-4 mt-3">
-                <input
-                  {...register("status")}
-                  id="account-status"
-                  className="checkbox rounded bg-orange-200 cursor-pointer"
-                  type="checkbox"
-                  defaultChecked={
-                    profile?.status?.toLowerCase() === "active" ? false : true
-                  }
-                />
-                <label
-                  htmlFor="account-status"
-                  className="cursor-pointer capitalize">
-                  {profile?.status === "active"
-                    ? "Block Account"
-                    : "unblocked account "}
-                </label>
               </div>
             </div>
           </div>

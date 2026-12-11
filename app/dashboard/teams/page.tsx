@@ -196,7 +196,7 @@ export default function TeamsPage() {
 
         {/* Activity Section */}
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        {/* <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="mb-6 flex items-center gap-2">
             <Activity size={20} />
             <h3 className="text-lg font-semibold">Recent Team Activity</h3>
@@ -215,7 +215,7 @@ export default function TeamsPage() {
               Tigers FC cancelled a booking.
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
       {/**.Drawer only active team, user and profiles are ready * */}
       {teams && profiles && infoInEdit.profile && infoInEdit.team && (

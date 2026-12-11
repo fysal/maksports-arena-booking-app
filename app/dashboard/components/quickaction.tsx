@@ -1,29 +1,48 @@
-import { CalendarPlus, Users, Clock3, FileText } from "lucide-react";
+import {
+  CalendarPlus,
+  Users,
+  Clock3,
+  FileText,
+  type LucideIcon,
+} from "lucide-react";
+import Link from "next/link";
 
-const actions = [
+interface Iaction {
+  title: string;
+  icon: LucideIcon;
+  subtext: string;
+  color: string;
+  link: string;
+}
+
+const actions: Iaction[] = [
   {
-    title: "New Booking",
+    title: "Bookings",
     icon: CalendarPlus,
-    subtext: "Create new booking",
+    subtext: "Manage past and future bookings",
     color: "#02B467",
+    link: "bookings",
   },
   {
-    title: "Add Team",
+    title: "Teams",
     icon: Users,
-    subtext: "Register a new team",
+    subtext: "Manage registered team informatopm",
     color: "#0290B4",
+    link: "teams",
   },
   {
     title: "Manage Slots",
     icon: Clock3,
-    subtext: "Create or edit slots",
+    subtext: "Configure and manage slots",
     color: "#B4B102",
+    link: "schedules",
   },
   {
-    title: "Reports",
+    title: "Settings",
     icon: FileText,
-    subtext: "Analytics & reports",
+    subtext: "Manage platform globle configs",
     color: "#02B467",
+    link: "settings",
   },
 ];
 
@@ -32,24 +51,25 @@ export function QuickActions() {
     <div className="rounded-xl border border-slate-200 bg-white p-6  shadow-sm">
       <h3 className="mb-6 widget-label">Quick Actions</h3>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-1 xl:grid-cols-1">
         {actions.map((action) => (
-          <button
+          <Link
+            href={`/dashboard/${action.link}`}
             key={action.title}
             className="flex items-center gap-2 rounded-xl border border-slate-200
              p-5 px-2 transition hover:border-green-500 hover:bg-green-50 cursor-pointer">
             <div>
               <div
                 className="h-8 w-8 flex items-center flex-col justify-center  rounded-full"
-                style={{ backgroundColor: action.color+"30" }}>
-                <action.icon size={16} style={{color: action.color}} />
+                style={{ backgroundColor: action.color + "30" }}>
+                <action.icon size={16} style={{ color: action.color }} />
               </div>
             </div>
             <div className="text-left">
               <p className="text-xs font-semibold">{action.title}</p>
               <p className="text-[11px]">{action.subtext}</p>
             </div>
-          </button>
+          </Link>
         ))}
       </div>
     </div>

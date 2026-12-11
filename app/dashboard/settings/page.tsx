@@ -41,14 +41,17 @@ const initialSlotPricing: SlotPricing[] = [
 export function Toggle({
   checked,
   onChange,
+  disabled = false,
 }: {
   checked: boolean;
   onChange: () => void;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onChange}
+      disabled={disabled}
       className={`relative h-7 w-12 rounded-full transition ${
         checked ? "bg-green-600" : "bg-slate-200"
       }`}
@@ -296,9 +299,13 @@ export default function AdminSettingsPage() {
           subtext={"Daily arena schedule"}
         />
         <SettingsStatCard
-          label={"Advance Booking"}
-          value={advanceBookingDays}
-          subtext={"Days in advance"}
+          label={"System status"}
+          value={settings?.system.maintenanceMode ? "Offline" : "Online"}
+          subtext={
+            settings?.system.maintenanceMode
+              ? "Booking engine is disabled"
+              : "Teams can book sessions"
+          }
         />
         <SettingsStatCard
           label={"Payment Status"}
@@ -333,6 +340,7 @@ export default function AdminSettingsPage() {
                         type="number"
                         min="30"
                         step="30"
+                        disabled
                         value={slot.duration}
                         onChange={(event) =>
                           updateSlot(
@@ -376,6 +384,7 @@ export default function AdminSettingsPage() {
                     <div className="flex justify-center">
                       <Toggle
                         checked={slot.enabled}
+                        disabled={true}
                         onChange={() => {
                           toggleSlot(slot.id);
                           shouldSave();
@@ -386,6 +395,7 @@ export default function AdminSettingsPage() {
                     <button
                       type="button"
                       onClick={() => removeSlot(slot.id)}
+                      disabled
                       className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                       aria-label="Remove slot">
                       <Trash2 size={17} />
@@ -397,7 +407,7 @@ export default function AdminSettingsPage() {
 
             {/* Add new slot */}
 
-            <div className="rounded-2xl bg-slate-50 p-4">
+            {/* <div className="rounded-2xl bg-slate-50 p-4">
               <p className="mb-4 text-sm font-semibold text-slate-800">
                 Add Custom Slot Duration
               </p>
@@ -442,7 +452,7 @@ export default function AdminSettingsPage() {
                   Add Slot
                 </button>
               </div>
-            </div>
+            </div> */}
 
             <div className="mt-5 rounded-2xl border border-green-100 bg-green-50/50 p-4">
               <div className="flex items-start gap-3">

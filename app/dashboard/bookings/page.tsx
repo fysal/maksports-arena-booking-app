@@ -9,8 +9,9 @@ import {
   CheckCircle2,
   Clock3,
   CreditCard,
-  SlidersHorizontal,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { Timestamp } from "firebase/firestore";
 
@@ -21,6 +22,8 @@ import { filterTodaysSchedules } from "../components/todayschedule";
 import Drawer from "@/app/components/Drawer";
 import EditBookingForm from "./widget/EditBooking";
 import { DashboardHeader } from "../components/dashboardheader";
+
+const PAGE_SIZE = 10;
 
 function StatusBadge({ status }: { status: string }) {
   const styles = {
@@ -46,6 +49,9 @@ function StatusBadge({ status }: { status: string }) {
 export default function BookingsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
+
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Selected booking
   const [bookingInEdit, setBookingInEdit] = useState<BookingType | null>(null);
@@ -92,6 +98,37 @@ export default function BookingsPage() {
       });
   }, [search, status, bookings]);
 
+  // Pagination calculations
+  const totalBookings = filteredBookings.length;
+
+  const totalPages = Math.max(1, Math.ceil(totalBookings / PAGE_SIZE));
+
+  // Keep the current page within the available page range
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
+  const startIndex = (safeCurrentPage - 1) * PAGE_SIZE;
+  const endIndex = Math.min(startIndex + PAGE_SIZE, totalBookings);
+
+  // Bookings to display on the current page
+  const paginatedBookings = useMemo(() => {
+    return filteredBookings.slice(startIndex, endIndex);
+  }, [filteredBookings, startIndex, endIndex]);
+
+  // Generate a maximum of 5 visible page numbers
+  const pageNumbers = useMemo(() => {
+    const startPage = Math.max(
+      1,
+      Math.min(safeCurrentPage - 2, totalPages - 4),
+    );
+
+    const endPage = Math.min(totalPages, startPage + 4);
+
+    return Array.from(
+      { length: endPage - startPage + 1 },
+      (_, index) => startPage + index,
+    );
+  }, [safeCurrentPage, totalPages]);
+
   // Open drawer
   const openDrawer = (booking: BookingType) => {
     setBookingInEdit(booking);
@@ -102,6 +139,25 @@ export default function BookingsPage() {
   const closeDrawer = () => {
     setIsDrawerOpen(false);
     setBookingInEdit(null);
+  };
+
+  // Change page
+  const goToPage = (page: number) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  // Reset pagination when searching
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    setCurrentPage(1);
+  };
+
+  // Reset pagination when filtering
+  const handleStatusChange = (value: string) => {
+    setStatus(value);
+    setCurrentPage(1);
   };
 
   return (
@@ -134,12 +190,6 @@ export default function BookingsPage() {
               Manage arena reservations and payments.
             </p>
           </div>
-
-          <button
-            type="button"
-            className="w-fit shrink-0 rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-600">
-            Create Booking
-          </button>
         </div>
 
         {/* Stats */}
@@ -170,7 +220,6 @@ export default function BookingsPage() {
         </div>
 
         {/* Filters */}
-
         <div className="w-full min-w-0 max-w-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
           <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center">
             {/* Search */}
@@ -182,7 +231,7 @@ export default function BookingsPage() {
 
               <input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Search by team, captain or booking..."
                 className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 hover:bg-white focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
               />
@@ -197,7 +246,7 @@ export default function BookingsPage() {
 
               <select
                 value={status}
-                onChange={(e) => setStatus(e.target.value)}
+                onChange={(e) => handleStatusChange(e.target.value)}
                 className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-9 text-sm font-medium capitalize text-slate-700 outline-none transition hover:bg-white focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10">
                 <option value="all">All Statuses</option>
 
@@ -215,14 +264,6 @@ export default function BookingsPage() {
                 className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"
               />
             </div>
-
-            {/* More Filters */}
-            {/* <button
-              type="button"
-              className="flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 lg:w-auto">
-              <SlidersHorizontal size={17} />
-              More Filters
-            </button> */}
           </div>
         </div>
 
@@ -256,18 +297,18 @@ export default function BookingsPage() {
               </thead>
 
               <tbody className="divide-y divide-slate-100">
-                {filteredBookings.map((booking: BookingType, idx: number) => (
+                {paginatedBookings.map((booking: BookingType, idx: number) => (
                   <tr
                     key={booking.bookingId}
                     className={`group text-sm transition-colors ${
                       booking.isRescheduled
-                        ? "border-l-4 border-l-emerald-500 bg-emerald-50/30 bg-emerald-200/40 hover:bg-emerald-200/30 "
-                        : "border-l-4 border-l-transparent bg-transparent hover:bg-slate-50/80 "
+                        ? "border-l-4 border-l-emerald-500 bg-emerald-50/30 bg-emerald-200/40 hover:bg-emerald-200/30"
+                        : "border-l-4 border-l-transparent bg-transparent hover:bg-slate-50/80"
                     }`}>
                     {/* Number */}
                     <td className="whitespace-nowrap px-4 py-4 text-center sm:px-6">
                       <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-slate-100 px-2 text-xs font-semibold tabular-nums text-slate-500">
-                        {idx + 1}
+                        {startIndex + idx + 1}
                       </span>
                     </td>
 
@@ -307,6 +348,7 @@ export default function BookingsPage() {
                           size={15}
                           className="shrink-0 text-slate-400"
                         />
+
                         <span className="font-medium text-slate-700">
                           {new Date(booking.date).toLocaleDateString("en-GB", {
                             day: "2-digit",
@@ -321,6 +363,7 @@ export default function BookingsPage() {
                     <td className="whitespace-nowrap px-4 py-4 sm:px-6">
                       <div className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2">
                         <Clock3 size={14} className="text-slate-500" />
+
                         <span className="text-xs font-semibold tabular-nums text-slate-700">
                           {booking.startTime} – {booking.endTime}
                         </span>
@@ -372,6 +415,97 @@ export default function BookingsPage() {
             </table>
           </div>
         </div>
+
+        {/* Pagination */}
+        {totalBookings > 0 && (
+          <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+            {/* Results information */}
+            <p className="text-sm text-slate-500">
+              Showing{" "}
+              <span className="font-semibold text-slate-800">
+                {startIndex + 1}
+              </span>{" "}
+              to{" "}
+              <span className="font-semibold text-slate-800">{endIndex}</span>{" "}
+              of{" "}
+              <span className="font-semibold text-slate-800">
+                {totalBookings}
+              </span>{" "}
+              bookings
+            </p>
+
+            {/* Pagination Controls */}
+            <div className="flex items-center justify-center gap-1.5">
+              {/* Previous */}
+              <button
+                type="button"
+                onClick={() => goToPage(safeCurrentPage - 1)}
+                disabled={safeCurrentPage === 1}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:bg-white disabled:hover:text-slate-600"
+                aria-label="Previous page">
+                <ChevronLeft size={18} />
+              </button>
+
+              {/* First page and ellipsis */}
+              {pageNumbers[0] > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => goToPage(1)}
+                    className="flex h-9 min-w-9 items-center justify-center rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700">
+                    1
+                  </button>
+
+                  {pageNumbers[0] > 2 && (
+                    <span className="px-1 text-sm text-slate-400">...</span>
+                  )}
+                </>
+              )}
+
+              {/* Page Numbers */}
+              {pageNumbers.map((page) => (
+                <button
+                  key={page}
+                  type="button"
+                  onClick={() => goToPage(page)}
+                  aria-current={safeCurrentPage === page ? "page" : undefined}
+                  className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-3 text-sm font-medium transition ${
+                    safeCurrentPage === page
+                      ? "border-emerald-600 bg-emerald-600 text-white"
+                      : "border-slate-200 text-slate-600 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+                  }`}>
+                  {page}
+                </button>
+              ))}
+
+              {/* Last page and ellipsis */}
+              {pageNumbers[pageNumbers.length - 1] < totalPages && (
+                <>
+                  {pageNumbers[pageNumbers.length - 1] < totalPages - 1 && (
+                    <span className="px-1 text-sm text-slate-400">...</span>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => goToPage(totalPages)}
+                    className="flex h-9 min-w-9 items-center justify-center rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700">
+                    {totalPages}
+                  </button>
+                </>
+              )}
+
+              {/* Next */}
+              <button
+                type="button"
+                onClick={() => goToPage(safeCurrentPage + 1)}
+                disabled={safeCurrentPage === totalPages}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:bg-white disabled:hover:text-slate-600"
+                aria-label="Next page">
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Empty State */}
         {filteredBookings.length === 0 && (

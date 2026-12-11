@@ -23,6 +23,7 @@ import { Pitch } from "@/app/types/pitch";
 import DurationSelector from "@/app/components/booking/durationSelector";
 import LoadingWidget from "@/app/components/loadingWidget";
 import PreferredStartTimeSelector from "@/app/components/booking/preferredStartTimeSelector";
+import { durationToHourAndMinutes } from "@/app/lib/utils/utils";
 
 export type IFormDataType = {
   date: Date;
@@ -612,7 +613,7 @@ export default function EditBookingForm({
                     <p className="text-xs text-slate-400">Duration</p>
 
                     <p className="mt-1 font-semibold text-slate-900">
-                      {booking?.duration} minutes
+                      {durationToHourAndMinutes(booking?.duration)}
                     </p>
                   </div>
                 </div>

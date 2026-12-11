@@ -34,7 +34,6 @@ export const getISOWeek = (date: Date = new Date()) => {
   );
 };
 
-
 export const getWeekOfMonth = (date: Date = new Date()) => {
   const firstDay = new Date(date.getFullYear(), date.getMonth(), 1);
 
@@ -43,3 +42,32 @@ export const getWeekOfMonth = (date: Date = new Date()) => {
   return Math.ceil((date.getDate() + firstDayOfWeek - 1) / 7);
 };
 
+export const calculateTotalDurationFee = ({
+  duration,
+  feePerHour,
+}: {
+  duration: number;
+  feePerHour: number;
+}): number => {
+  //convert duration into hours and minutes
+
+  const hours = Math.floor(duration / 60);
+
+  const minutes = duration % 60;
+
+  const totalCost = feePerHour * hours + feePerHour / (60 / minutes);
+
+  return totalCost;
+};
+
+export const durationToHourAndMinutes = (duration: number): string => {
+  if (!Number.isFinite(duration) || duration < 0) return "0 mins";
+
+  const hours = Math.floor(duration / 60);
+  const minutes = duration % 60;
+
+  if (hours === 0) return `${minutes} mins`;
+  if (minutes === 0) return `${hours} ${hours === 1 ? "hr" : "hrs"}`;
+
+  return `${hours} ${hours === 1 ? "hr" : "hrs"}, ${minutes} mins`;
+};

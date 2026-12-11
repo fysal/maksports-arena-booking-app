@@ -15,6 +15,8 @@ import {
   ArrowRight,
   Check,
   MapPin,
+  Timeline,
+  Clock3Icon,
 } from "lucide-react";
 
 import BookingHandler from "../lib/booking_handler";
@@ -199,9 +201,7 @@ export default function BookPage() {
     // calculating the fee
 
     const totalFee = hours * feePerHour + (minutes === 30 ? feePerHour / 2 : 0);
-    console.log("FEe");
 
-    console.log(totalFee);
     setFee(totalFee);
   };
 
@@ -542,7 +542,12 @@ export default function BookPage() {
                       </div>
                     )}
                     {date && !loadingSlots && (
-                      <div className="mt-3">
+                      <div className="mt-5">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 mb-3 uppercase">
+                          <Clock3Icon size={16} className="text-green-600" />{" "}
+                          Choose slot below to continue{" "}
+                          <div className="flex-1 border-b border-slate-300/50 h-1 w-full" />
+                        </div>
                         <TimeSlotPicker
                           slots={slots}
                           selected={selectedSlot?.startTime}
@@ -682,7 +687,7 @@ export default function BookPage() {
             {/* ==========================================
                 NAVIGATION BUTTONS
             ========================================== */}
-            <div className="flex items-center justify-center gap-5 py-10 lg:py-20">
+            <div className="flex items-center justify-center gap-5 py-10 lg:py-10">
               {activeScreen > 0 && (
                 <button
                   type="button"

@@ -3,9 +3,11 @@ import React from "react";
 const DurationSelector = ({
   onHourMinuteChanges,
   isDisabled = false,
+  isAvailable = true,
 }: {
   onHourMinuteChanges: (e: React.ChangeEvent<HTMLSelectElement>) => void;
   isDisabled?: boolean;
+  isAvailable?: boolean;
 }) => {
   return (
     <div className="w-full lg:max-w-[380px]">
@@ -15,7 +17,7 @@ const DurationSelector = ({
 
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
         <select
-          className="select h-12 w-full rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-800 outline-none transition focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/10"
+          className={`select h-12 w-full rounded-xl border ${isAvailable ? "border-slate-200 bg-slate-50 text-slate-800 focus:border-green-500 focus:ring-green-500/10" : "border-red-200 bg-red-50 text-red-800 focus:border-red-500 focus:ring-red-500/10"}  text-sm font-medium text-slate-800 outline-none transition  focus:bg-white focus:ring-2 `}
           onChange={onHourMinuteChanges}
           disabled={isDisabled}
           name="hours"
@@ -35,7 +37,7 @@ const DurationSelector = ({
         <span className="text-sm font-semibold text-slate-400">+</span>
 
         <select
-          className="select h-12 w-full rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-800 outline-none transition focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/10"
+          className={`select h-12 w-full rounded-xl border  text-sm font-medium  outline-none transition  focus:bg-white focus:ring-2  ${isAvailable ? "border-slate-200 bg-slate-50 text-slate-800 focus:border-green-500 focus:ring-green-500/10" : "border-red-200 bg-red-50 text-red-800 focus:border-red-500 focus:ring-red-500/10"}`}
           onChange={onHourMinuteChanges}
           disabled={isDisabled}
           name="mins"

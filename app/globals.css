@@ -35,6 +35,10 @@ body {
   background-color: var(--color-green-600);
 }
 
+button {
+  cursor: pointer;
+}
+
 .slot-time {
   @apply inline-flex items-center justify-center
          rounded-lg border 

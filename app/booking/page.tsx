@@ -41,6 +41,7 @@ import { Pitch } from "../types/pitch";
 import AdminHelper from "../lib/firebase/admin_helper_functions";
 import DurationSelector from "../components/booking/durationSelector";
 import PreferredStartTimeSelector from "../components/booking/preferredStartTimeSelector";
+import BookigSummary from "../components/booking/bookigSummary";
 
 export interface TimeSlot {
   startTime: string;
@@ -564,95 +565,16 @@ export default function BookPage() {
                 STEP 3: TEAM INFORMATION
             ========================================== */}
             {activeScreen === 2 && (
-              <div className="grid gap-8 grid-cols-1 lg:grid-cols-3">
-                {/* Booking Summary */}
-                <div className="rounded-xl bg-card p-8 bg-slate-100/10 border border-slate-300">
-                  <div className="mb-6">
-                    <h3 className="text-2xl font-bold">Booking Summary</h3>
+              <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+                {/* BOOKING SUMMARY */}
+                <BookigSummary
+                  selectedPitch={selectedPitch!}
+                  date={date!}
+                  selectedSlot={selectedSlot!}
+                />
 
-                    <p className="mt-1 text-muted-foreground">
-                      Review your selected pitch, date and playing slot.
-                    </p>
-                  </div>
-
-                  {/* Pitch */}
-                  <div className="mb-6 pb-5 border-b border-slate-200">
-                    <div className="flex items-center gap-2 mb-2">
-                      <MapPin className="h-5 w-5 text-primary" />
-
-                      <div className="slot-label">Selected Pitch</div>
-                    </div>
-
-                    <h4 className="font-bold text-lg">{selectedPitch?.name}</h4>
-
-                    <p className="text-sm text-muted-foreground">
-                      {selectedPitch?.desc}
-                    </p>
-                  </div>
-
-                  {/* Date */}
-                  <div className="flex items-center gap-6 lg:gap-0 justify-center lg:justify-between">
-                    <div className="flex-shrink-0 mb-5">
-                      <div className="flex items-center gap-2 mb-3">
-                        <CalendarDays className="h-5 w-5 text-primary" />
-
-                        <div className="slot-label">Selected Date</div>
-                      </div>
-
-                      <div className="flex h-44 w-40 flex-col overflow-hidden rounded-2xl border bg-background">
-                        <div className="bg-primary px-4 py-3 text-center text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground">
-                          {date?.toLocaleDateString("en-US", { month: "long" })}
-                        </div>
-
-                        <div className="flex flex-1 flex-col items-center justify-center">
-                          <span className="text-5xl lg:text-7xl font-black leading-none">
-                            {date?.getDate()}
-                          </span>
-
-                          <span className="mt-2 text-sm font-medium text-muted-foreground">
-                            {date?.toLocaleDateString("en-US", {
-                              weekday: "long",
-                            })}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="w-full">
-                      <div className="mt-8" />
-
-                      <div className="flex flex-col justify-center items-center gap-0">
-                        <span className="slot-years">
-                          {date?.getFullYear().toString().split("").slice(0, 2)}
-                        </span>
-
-                        <span className="slot-years">
-                          {date?.getFullYear().toString().split("").slice(2)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Playing Slot */}
-                  <div className="mt-5">
-                    <div className="flex items-center gap-2 mb-3">
-                      <Clock3 className="h-5 w-5 text-primary" />
-
-                      <div className="slot-label">Playing Slot</div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3">
-                      <div className="slot-time">{selectedSlot?.startTime}</div>
-
-                      <UnfoldVertical />
-
-                      <div className="slot-time">{selectedSlot?.endTime}</div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Team Information Form */}
-                <div className="col-span-1 lg:col-span-2">
+                {/* TEAM INFORMATION FORM */}
+                <div className="min-w-0 lg:col-span-2">
                   <BookingForm
                     onSubmit={captureFormData}
                     defaultValues={teamInfo}

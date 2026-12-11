@@ -1,4 +1,5 @@
 import { BookingType } from "@/app/types/booking";
+import { durationToHourAndMinutes } from "../../utils/utils";
 
 export default function team_reschedule_email_template(
   data: BookingType,
@@ -283,7 +284,7 @@ export default function team_reschedule_email_template(
                 ${detailRow("Booking Date", oldDate)}
                 ${detailRow("Start time", oldStartTime)}
                 ${detailRow("End time", oldEndTime)}
-                ${detailRow("Duration", oldDuration)}
+                ${detailRow("Duration", durationToHourAndMinutes(Number(oldDuration)))}
                 ${detailRow("Pitch", oldPitch)}
 
               </table>
@@ -321,7 +322,7 @@ export default function team_reschedule_email_template(
                 ${detailRow("Booking Date", newDate)}
                 ${detailRow("Start time", newStartTime)}
                 ${detailRow("End time", newEndTime)}
-                ${detailRow("Duration", newDuration)}
+                ${detailRow("Duration", durationToHourAndMinutes(Number(newDuration)))}
                 ${detailRow("Pitch", newPitch)}
 
               </table>

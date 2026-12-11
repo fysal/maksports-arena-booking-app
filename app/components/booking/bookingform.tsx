@@ -53,10 +53,14 @@ export default function BookingForm({
     resolver: zodResolver(schema),
   });
 
+  const inputClass =
+    "w-full rounded-lg border border-slate-300 bg-slate-50/70 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-all focus:border-green-500 focus:bg-white focus:ring-4 focus:ring-green-500/10";
+  const labelClass = "mb-2 block text-sm font-semibold text-slate-500";
+
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="space-y-6 rounded-2xl bg-white p-6 shadow-sm border border-slate-600">
+      className="space-y-6 rounded-2xl bg-white p-6 shadow-sm border border-slate-100">
       <div>
         <h2 className="text-2xl font-bold text-gray-900">Team Information</h2>
 
@@ -68,15 +72,13 @@ export default function BookingForm({
       <div className="grid lg:grid-cols-2 gap-3">
         {/* Team Name */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">
-            Team Name
-          </label>
+          <label className={labelClass}>Team Name</label>
 
           <input
             type="text"
             placeholder="e.g. Kampala United FC"
             {...register("teamName")}
-            className="w-full rounded-lg border px-4 py-3 outline-none transition focus:border-black"
+            className={inputClass}
           />
 
           {errors.teamName && (
@@ -88,15 +90,13 @@ export default function BookingForm({
 
         {/* Contact Person */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">
-            Contact Person
-          </label>
+          <label className={labelClass}>Contact Person</label>
 
           <input
             type="text"
             placeholder="Full name"
             {...register("contactPerson")}
-            className="w-full rounded-lg border px-4 py-3 outline-none transition focus:border-black"
+            className={inputClass}
           />
 
           {errors.contactPerson && (
@@ -109,15 +109,13 @@ export default function BookingForm({
       <div className="grid lg:grid-cols-2 gap-3">
         {/* Phone */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">
-            Phone Number
-          </label>
+          <label className={labelClass}>Phone Number</label>
 
           <input
             type="tel"
             placeholder="+256700000000"
             {...register("phone")}
-            className="w-full rounded-lg border px-4 py-3 outline-none transition focus:border-black"
+            className={inputClass}
           />
 
           {errors.phone && (
@@ -127,15 +125,13 @@ export default function BookingForm({
 
         {/* Email */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">
-            Email Address
-          </label>
+          <label className={labelClass}>Email Address</label>
 
           <input
             type="email"
             placeholder="team@example.com"
             {...register("email")}
-            className="w-full rounded-lg border px-4 py-3 outline-none transition focus:border-black"
+            className={inputClass}
           />
 
           {errors.email && (
@@ -145,9 +141,7 @@ export default function BookingForm({
       </div>
       {/* Players */}
       <div>
-        <label className="mb-2 block text-sm font-medium text-gray-700">
-          Number of Players
-        </label>
+        <label className={labelClass}>Number of Players</label>
 
         <input
           type="number"
@@ -156,7 +150,7 @@ export default function BookingForm({
           {...register("number_of_players", {
             required: "Number of players is required",
           })}
-          className="w-full rounded-lg border px-4 py-3 outline-none transition focus:border-black"
+          className={inputClass}
         />
 
         {errors.number_of_players && (
@@ -168,22 +162,20 @@ export default function BookingForm({
 
       {/* Notes */}
       <div>
-        <label className="mb-2 block text-sm font-medium text-gray-700">
-          Additional Notes
-        </label>
+        <label className={labelClass}>Additional Notes</label>
 
         <textarea
           rows={4}
           placeholder="Optional information..."
           {...register("notes")}
-          className="w-full rounded-lg border px-4 py-3 outline-none transition focus:border-black resize-none"
+          className={`${inputClass} resize-none`}
         />
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-lg bg-black py-3 font-semibold text-white transition hover:bg-gray-900 disabled:cursor-not-allowed disabled:opacity-60">
+        className="flex w-full items-center justify-center gap-3 rounded-xl bg-green-600 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-green-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none">
         {loading ? "Processing..." : "Continue to Booking Summary"}
       </button>
     </form>

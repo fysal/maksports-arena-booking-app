@@ -1,4 +1,5 @@
 import { BookingType } from "@/app/types/booking";
+import { durationToHourAndMinutes } from "../../utils/utils";
 
 const escapeHtml = (value: unknown): string =>
   String(value ?? "")
@@ -190,7 +191,7 @@ export default function admin_email_template(data: BookingType) {
                     Duration
                   </td>
                   <td style="padding:13px 15px;font-size:14px;font-weight:bold;color:#101b3c;border-top:1px solid #e5e7eb;">
-                    ${duration}
+                    ${durationToHourAndMinutes(Number(duration))}
                   </td>
                 </tr>
 

@@ -441,8 +441,15 @@ export default function BookingSuccessPage({
                 </h3>
 
                 <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                  Your booking is secured. Arrive a few minutes before your
-                  scheduled time and get your team ready to play.
+                  Your booking is secured. You&apos;re required to{" "}
+                  <span className="font-semibold">
+                    Arrive 15 Minutes Before Time
+                  </span>
+                  .
+                  <br />{" "}
+                  <span className="font-semibold">
+                    Only Fair-play boots will be allowed on the pitch.
+                  </span>
                 </p>
               </div>
 

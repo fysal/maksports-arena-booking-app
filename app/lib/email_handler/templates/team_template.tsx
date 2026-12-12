@@ -459,9 +459,9 @@ export default function team_email_template(data: BookingType) {
                                   color: #475467;
                                   font-size: 11px;
                                   font-weight: 600;
-                                  text-transform:capitalize
+                                  
                                 ">
-                                  ${status}
+                                 
                                 </span>
                               </td>
                             </tr>
@@ -487,7 +487,7 @@ export default function team_email_template(data: BookingType) {
                           border-top: 1px solid #e5e9ef;
                           color: #101b3c;
                           font-size: 12px;
-                          font-weight: 600;
+                          font-weight: 600; text-transform:capitalize
                         ">
                           ${status}
                         </td>
@@ -499,26 +499,20 @@ export default function team_email_template(data: BookingType) {
                 </tr>
               </table>
 
-              <!-- Admin Notice -->
-              <table width="100%" cellpadding="0" cellspacing="0"
-                role="presentation">
+              <!-- Team Notice -->
+
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0"
+                style="background-color:#eef7ee;border-left:4px solid #48b84b;">
                 <tr>
-                  <td style="padding: 0 36px 30px;">
-                    <p style="
-                      margin: 0;
-                      color: #667085;
-                      font-size: 13px;
-                      line-height: 1.7;
-                    ">
-                      <strong style="color: #101b3c;">
-                        Action required:
-                      </strong>
-                      Please review this booking in the administration
-                      dashboard and take any necessary action.
+                  <td style="padding:16px 18px;">
+                    <p style="margin:0;font-size:14px;line-height:1.7;color:#374151;">
+                      <strong style="color:#101b3c;">Please Note</strong><br />
+                        You're required to arrive 15 minutes before time and only Fair-Play boots will be allowed on the pitch.
                     </p>
                   </td>
                 </tr>
               </table>
+           
 
             </td>
           </tr>

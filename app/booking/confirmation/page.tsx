@@ -39,10 +39,10 @@ const ConfirmationPage = async ({ searchParams }: ConfirmationPageProps) => {
 
     const payload: BookingType = data.booking;
 
-    // Promise.all([
-    //   EmailHandler.notify_admin({ payload }),
-    //   EmailHandler.notify_team({ booking: payload }),
-    // ]);
+    Promise.all([
+      EmailHandler.notify_admin({ payload }),
+      EmailHandler.notify_team({ booking: payload }),
+    ]);
 
     return <BookingSuccessPage booking={data.booking} />;
   }

@@ -86,7 +86,7 @@ export function Sidebar({
   const { setTeams } = useContext(TeamsContext);
   const { settings, setSettings } = useContext(SettingsContext);
   const { pitches, setPitches } = useContext(PitchContext);
-
+  const [linkCopied, setLinkCopied] = useState<boolean>(false);
   async function fetchBookings() {
     await AdminHelper.fetchAllBooking({
       setBookings,
@@ -138,7 +138,11 @@ export function Sidebar({
 
   const handleCopyLink = async () => {
     try {
+      setLinkCopied(true);
       await navigator.clipboard.writeText(window.location.origin);
+      setTimeout(() => {
+        setLinkCopied(false);
+      }, 1000);
 
       // Add toast here if you already use one
     } catch (error) {
@@ -288,8 +292,9 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="mt-4 rounded-xl bg-white px-4 py-2 text-sm font-medium text-slate-900 transition hover:bg-green-50">
-                Copy Link
+                className="mt-4 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition-all duration-300 ease-in-out hover:bg-green-50">
+                {linkCopied ? "Link Copied" : "Copy Link"}
+                {" ⚽"}
               </button>
             </div>
           )}

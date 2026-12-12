@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { BookingType } from "@/app/types/booking";
 import { printBooking } from "@/app/lib/utils/printBooking";
+import { toast } from "react-toastify";
 
 type ConfettiPiece = {
   id: number;
@@ -70,6 +71,35 @@ export default function BookingSuccessPage({
       };
     }),
   );
+
+  /*Share */
+
+  const handleShareBooking = async () => {
+    const shareData = {
+      title: "Maksports Arena Booking",
+      text: "Check out Maksports Arena's booking platform! ⚽",
+      url: window.location.origin,
+    };
+
+    try {
+      if (navigator.share && navigator.canShare?.(shareData)) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(shareData.url);
+
+        // Optional: use your existing toast notification
+        toast.success("Booking link copied! You can now share it.");
+      }
+    } catch (error) {
+      // User cancelled the native share dialog.
+      if (error instanceof Error && error.name === "AbortError") {
+        return;
+      }
+
+      console.error("Unable to share booking:", error);
+      toast.error("Unable to share booking. Please try again.");
+    }
+  };
 
   /*
    * Page entrance + initial confetti explosion.
@@ -479,12 +509,13 @@ export default function BookingSuccessPage({
             </Link>
           )}
 
-          <button
+          {/* <button
             type="button"
+            onClick={handleShareBooking}
             className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-7 py-4 font-semibold text-slate-700 shadow-sm transition hover:-translate-y-1 hover:bg-slate-50">
             <Share2 className="h-5 w-5" />
             Share Booking
-          </button>
+          </button> */}
 
           <Link
             href="/"
